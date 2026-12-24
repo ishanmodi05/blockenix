@@ -1,8 +1,33 @@
 /* ==========================================================================
    1. Header & Navigation
    ========================================================================== */
-html {
-  margin-top: 0 !important;
+body {
+  margin: 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 10px;
+  top: 10px;
+  z-index: 100;
+  padding: 10px 15px;
+  background: #fff;
+  color: #222;
+}
+
+.site-logo a {
+  font-size: 24px;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .site-logo img{
@@ -43,13 +68,16 @@ html {
   background: #444;
 }
 
-/* Mega Menu (First-Level Dropdown)
+/* Mega Menu: a wide panel of columns
    ========================================================================== */
 .mega-menu {
   position: absolute;
   top: 100%;
   left: 0;
-  width: 600px;
+  box-sizing: border-box;
+  width: 640px;
+  max-width: 90vw;
+  padding: 24px;
   background: #fff;
   border: 1px solid #ddd;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
@@ -58,53 +86,45 @@ html {
 }
 
 .mega-menu-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 24px;
   list-style: none;
   padding: 0;
   margin: 0;
-  width: 100%;
 }
 
-.mega-menu-items li {
-  width: 100%;
+.menu .mega-menu li a {
+  padding: 6px 0;
+  background: none;
+  color: #222;
 }
 
-/* Sub Menu (Second-Level Dropdown)
-   ========================================================================== */
+.mega-menu-items > li > a {
+  font-weight: 700;
+}
+
+.menu .mega-menu li a:hover,
+.menu .mega-menu li a:focus {
+  background: none;
+  text-decoration: underline;
+}
+
+/* Third level: a plain list under its column title */
 .sub-menu {
-  position: absolute;
-  top: 0;
-  left: 100%;
-  background: #fff;
-  border: 1px solid #ddd;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-  display: none;
   list-style: none;
   padding: 0;
+  margin: 0;
 }
 
-.sub-menu li {
-  position: relative;
+.sub-menu .sub-menu {
+  padding-left: 14px;
 }
 
-.sub-menu li a {
-  color: #222;
-  padding: 10px 15px;
-  display: block;
-  white-space: nowrap;
-}
-
-.sub-menu li a:hover {
-  background: #f4f4f4;
-}
-
-/* Show Dropdowns on Hover */
+/* Open with the mouse or the keyboard */
 .menu > li:hover > .mega-menu,
-.mega-menu-items > li:hover > .sub-menu {
+.menu > li:focus-within > .mega-menu {
   display: block;
-  width: 100%;
 }
 
 /* ==========================================================================
@@ -125,6 +145,16 @@ html {
   text-align: left;
 }
 
+.site-footer a {
+  color: inherit;
+}
+
+.site-footer h1,
+.site-footer h2,
+.site-footer h3,
+.site-footer h4,
+.site-footer h5,
+.site-footer h6,
 .footer-widget-title {
   font-size: 18px;
   margin-bottom: 10px;
@@ -138,8 +168,68 @@ html {
   text-align: center;
 }
 
+/* Posts and pages
+   ========================================================================== */
 .site-main .content-area {
-  padding: 15px 30px;
+  padding: 40px 30px;
+}
+
+.site-main img {
+  max-width: 100%;
+  height: auto;
+}
+
+.content-area > article + article {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid #ddd;
+}
+
+.content-area > article > .entry-title {
+  margin: 0 0 8px;
+}
+
+.entry-title a {
+  color: inherit;
+}
+
+.post-meta {
+  margin-bottom: 16px;
+  font-size: 0.9em;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 32px 0;
+}
+
+.pagination .nav-links {
+  justify-content: flex-start;
+}
+
+.search-form {
+  margin: 0 0 32px;
+}
+
+.comment-form label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.comment-form-cookies-consent label {
+  display: inline;
+}
+
+.comment-form textarea,
+.comment-form input:not([type="checkbox"]):not([type="submit"]) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  padding: 8px 10px;
+  font: inherit;
 }
 
 /* ==========================================================================
@@ -162,31 +252,45 @@ html {
 /* Mobile (768px and below) */
 @media (max-width: 768px) {
   /* Navigation */
-  .menu {
-    flex-direction: column;
+  .site-header {
+    position: relative;
+    z-index: 20;
   }
 
-  .mega-menu,
-  .sub-menu {
-    position: static;
-    width: 100%;
-    display: none;
-    box-shadow: none;
+  .menu {
+    flex-direction: column;
+    gap: 0;
   }
 
   .primary-navigation {
     display: none;
-    flex-direction: column;
     position: absolute;
-    top: 60px;
+    top: 100%;
     left: 0;
     width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
     background: #fff;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   }
 
   .primary-navigation.active {
-    display: flex;
+    display: block;
+  }
+
+  .mega-menu {
+    display: block;
+    position: static;
+    width: 100%;
+    max-width: none;
+    padding: 12px 24px 20px;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .mega-menu-items {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 
   /* Mobile Menu Toggle */
@@ -196,11 +300,5 @@ html {
     border: none;
     font-size: 24px;
     cursor: pointer;
-  }
-
-  .mobile-menu-toggle.active::after {
-    content: "✖";
-    z-index: 1;
-    position: relative;
   }
 }

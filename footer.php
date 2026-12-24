@@ -32,11 +32,12 @@
 
         <!-- Copyright Section -->
         <div class="footer-bottom">
-            <p>&copy; <?php echo date('Y'); ?> <?php bloginfo('name'); ?>. All rights reserved.</p>
+            <p>&copy; <?php echo esc_html(wp_date('Y')); ?> <?php bloginfo('name'); ?>. <?php esc_html_e('All rights reserved.', 'blockenix'); ?></p>
         </div>
     </div>
 </footer>
 
 <!-- Close HTML body and document -->
+<?php wp_footer(); ?>
 </body>
 </html>

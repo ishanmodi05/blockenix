@@ -62,7 +62,7 @@ function blockenix_customize_layout_settings($wp_customize) {
 
     // Custom Width Setting
     $wp_customize->add_setting('blockenix_custom_width', [
-        'default'           => '',
+        'default'           => 1200,
         'transport'         => 'refresh',
         'sanitize_callback' => 'absint',
     ]);
@@ -137,17 +137,17 @@ function blnx_add_logo_settings($wp_customize) {
  */
 function blnx_add_header_menu_colors($wp_customize) {
     $color_settings = [
-        'header_bg'        => ['#222', __('Header Background Color', 'blockenix')],
-        'menu_bg'         => ['#222', __('Menu Background Color', 'blockenix')],
-        'menu_text'       => ['#fff', __('Menu Text Color', 'blockenix')],
-        'menu_hover_bg'   => ['#444', __('Menu Hover Background Color', 'blockenix')],
-        'menu_hover_text' => ['#fff', __('Menu Hover Text Color', 'blockenix')],
+        'header_bg'        => ['#222222', __('Header Background Color', 'blockenix')],
+        'menu_bg'         => ['#222222', __('Menu Background Color', 'blockenix')],
+        'menu_text'       => ['#ffffff', __('Menu Text Color', 'blockenix')],
+        'menu_hover_bg'   => ['#444444', __('Menu Hover Background Color', 'blockenix')],
+        'menu_hover_text' => ['#ffffff', __('Menu Hover Text Color', 'blockenix')],
     ];
 
     foreach ($color_settings as $setting => $values) {
         $wp_customize->add_setting($setting . '_color', [
             'default'           => $values[0],
-            'transport'         => 'postMessage',
+            'transport'         => 'refresh',
             'sanitize_callback' => 'sanitize_hex_color',
         ]);
 
@@ -178,8 +178,8 @@ function blnx_add_footer_settings($wp_customize) {
 
     // Footer Background Color
     $wp_customize->add_setting('footer_background_color', [
-        'default'           => '#ffffff',
-        'transport'         => 'postMessage',
+        'default'           => '#222222',
+        'transport'         => 'refresh',
         'sanitize_callback' => 'sanitize_hex_color',
     ]);
 
@@ -216,34 +216,11 @@ function blnx_add_global_settings($wp_customize) {
     // Body Font Family
     $wp_customize->add_setting('body_font_family', [
         'default'           => 'Arial, sans-serif',
-        'transport'         => 'postMessage',
-        'sanitize_callback' => 'sanitize_text_field',
+        'transport'         => 'refresh',
+        'sanitize_callback' => 'blnx_sanitize_font',
     ]);
 
-    // Get Google Fonts from API
-    $google_fonts_url = 'https://www.googleapis.com/webfonts/v1/webfonts?key=AIzaSyBEdyPl4aQp8zldXY0tIfrroY6kJyUdbAs';
-    $response = wp_remote_get($google_fonts_url);
-    $fonts_array = [];
-
-    if (!is_wp_error($response)) {
-        $fonts_data = json_decode(wp_remote_retrieve_body($response), true);
-        if (!empty($fonts_data['items'])) {
-            foreach ($fonts_data['items'] as $font) {
-                $fonts_array[$font['family']] = $font['family'];
-            }
-        }
-    }
-
-    // Add some web safe fonts as fallback
-    $web_safe_fonts = [
-        'Arial, sans-serif' => 'Arial',
-        'Helvetica, sans-serif' => 'Helvetica', 
-        'Georgia, serif' => 'Georgia',
-        'Times New Roman, serif' => 'Times New Roman',
-        'system-ui, sans-serif' => 'System UI'
-    ];
-
-    $fonts_array = array_merge($web_safe_fonts, $fonts_array);
+    $fonts_array = blnx_system_fonts() + blnx_google_fonts();
 
     $wp_customize->add_control('body_font_family', [
         'label'    => __('Body Font Family', 'blockenix'),
@@ -255,7 +232,7 @@ function blnx_add_global_settings($wp_customize) {
     // Body Font Size
     $wp_customize->add_setting('body_font_size', [
         'default'           => '16',
-        'transport'         => 'postMessage',
+        'transport'         => 'refresh',
         'sanitize_callback' => 'absint',
     ]);
 
@@ -273,7 +250,7 @@ function blnx_add_global_settings($wp_customize) {
     // Line Height
     $wp_customize->add_setting('body_line_height', [
         'default'           => '1.6',
-        'transport'         => 'postMessage',
+        'transport'         => 'refresh',
         'sanitize_callback' => 'sanitize_text_field',
     ]);
 
@@ -291,8 +268,8 @@ function blnx_add_global_settings($wp_customize) {
     // Heading Font Family Setting
     $wp_customize->add_setting('heading_font_family', [
         'default'           => 'system-ui, sans-serif',
-        'transport'         => 'postMessage',
-        'sanitize_callback' => 'sanitize_text_field',
+        'transport'         => 'refresh',
+        'sanitize_callback' => 'blnx_sanitize_font',
     ]);
 
     $wp_customize->add_control('heading_font_family', [
@@ -316,8 +293,8 @@ function blnx_add_global_settings($wp_customize) {
     foreach ($heading_tags as $tag => $label) {
         // Font size
         $wp_customize->add_setting($tag . '_font_size', [
-            'default'           => ($tag === 'h1' ? 32 : ($tag === 'h2' ? 28 : ($tag === 'h3' ? 24 : ($tag === 'h4' ? 20 : ($tag === 'h5' ? 18 : 16))))),
-            'transport'         => 'postMessage',
+            'default'           => blnx_heading_sizes()[$tag],
+            'transport'         => 'refresh',
             'sanitize_callback' => 'absint',
         ]);
 
@@ -335,7 +312,7 @@ function blnx_add_global_settings($wp_customize) {
         // Line height
         $wp_customize->add_setting($tag . '_line_height', [
             'default'           => 1.2,
-            'transport'         => 'postMessage',
+            'transport'         => 'refresh',
             'sanitize_callback' => 'sanitize_text_field',
         ]);
 
@@ -352,7 +329,7 @@ function blnx_add_global_settings($wp_customize) {
     }
 
     $global_colors = [
-        'primary'   => ['#0073aa', __('Heading Color', 'blockenix')],
+        'primary'   => ['#222222', __('Heading Color', 'blockenix')],
         // 'secondary' => ['#222222', __('Secondary Color', 'blockenix')],
         'text'      => ['#333333', __('Text Color', 'blockenix')],
     ];
@@ -360,7 +337,7 @@ function blnx_add_global_settings($wp_customize) {
     foreach ($global_colors as $color => $values) {
         $wp_customize->add_setting("global_{$color}_color", [
             'default'           => $values[0],
-            'transport'         => 'postMessage',
+            'transport'         => 'refresh',
             'sanitize_callback' => 'sanitize_hex_color',
         ]);
 

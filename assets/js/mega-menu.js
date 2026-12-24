@@ -1,54 +1,47 @@
-jQuery(document).ready(function ($) {
-  // Ensure WordPress customize API is available
-  if (typeof wp !== "undefined" && wp.customize) {
-    wp.customize.bind("ready", function () {
-      wp.customize("menu_bg_color", function (value) {
-        value.bind(function (newval) {
-          $(".primary-navigation").css("background-color", newval);
-        });
-      });
+// Keeps an open mega menu panel inside the screen.
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".menu > li").forEach(function (item) {
+    const panel = item.querySelector(".mega-menu");
 
-      wp.customize("menu_text_color", function (value) {
-        value.bind(function (newval) {
-          $(".menu li a").css("color", newval);
-        });
-      });
+    if (!panel) {
+      return;
+    }
 
-      wp.customize("blockenix_container_type", function (value) {
-        value.bind(function (newval) {
-          $("#customize-control-blockenix_custom_width_control").toggle(
-            newval === "custom-width"
-          );
-        });
-      });
-    });
-  }
+    function keepOnScreen() {
+      panel.style.marginLeft = "";
 
-  // Mobile menu toggle functionality
-  let $menuToggle = $("#mobile-menu-toggle");
-  let $mobileMenu = $("#mobile-menu");
+      if (getComputedStyle(panel).position !== "absolute") {
+        return;
+      }
 
-  if ($menuToggle.length && $mobileMenu.length) {
-    $menuToggle.on("click", function () {
-      $mobileMenu.toggleClass("active");
-      $menuToggle.toggleClass("active");
-    });
-  }
+      const box = panel.getBoundingClientRect();
+      const screenWidth = document.documentElement.clientWidth;
+      const past = box.right + 16 - screenWidth;
+
+      if (past > 0) {
+        panel.style.marginLeft = -Math.min(past, box.left - 16) + "px";
+      }
+    }
+
+    item.addEventListener("mouseenter", keepOnScreen);
+    item.addEventListener("focusin", keepOnScreen);
+  });
 });
 
+// Opens and closes the menu on small screens.
 document.addEventListener("DOMContentLoaded", function () {
   const menuToggle = document.getElementById("mobile-menu-toggle");
-  const navigation = document.querySelector(".primary-navigation");
+  const navigation = document.getElementById("primary-navigation");
+
+  if (!menuToggle || !navigation) {
+    return;
+  }
 
   menuToggle.addEventListener("click", function () {
-    navigation.classList.toggle("active");
-    menuToggle.classList.toggle("active");
+    const open = navigation.classList.toggle("active");
 
-    // Change button text dynamically
-    if (navigation.classList.contains("active")) {
-      menuToggle.innerHTML = "✖"; // Close icon
-    } else {
-      menuToggle.innerHTML = "☰"; // Hamburger icon
-    }
+    menuToggle.classList.toggle("active", open);
+    menuToggle.setAttribute("aria-expanded", open);
+    menuToggle.textContent = open ? "✖" : "☰";
   });
 });

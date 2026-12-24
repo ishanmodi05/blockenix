@@ -1,130 +1,84 @@
 <?php
-// Find WordPress root directory
-$root_path = dirname(__DIR__, 4) . '/wp-load.php';
+/**
+ * Styles that follow the Customizer settings.
+ * Added to the page as inline CSS by blnx_enqueue_assets().
+ */
 
-// Check if the file exists before including
-if (file_exists($root_path)) {
-    require_once $root_path;
-} else {
-    die("Error: Cannot find wp-load.php at " . $root_path);
+/** Fonts every device already has. Key: the CSS value. */
+function blnx_system_fonts() {
+    return [
+        'system-ui, sans-serif'  => 'System UI',
+        'Arial, sans-serif'      => 'Arial',
+        'Helvetica, sans-serif'  => 'Helvetica',
+        'Georgia, serif'         => 'Georgia',
+        'Times New Roman, serif' => 'Times New Roman',
+    ];
 }
 
-header("Content-type: text/css; charset: UTF-8");
+/** Popular Google Fonts. No API key is needed to use them. */
+function blnx_google_fonts() {
+    $names = [
+        'Barlow', 'Bitter', 'Cabin', 'DM Sans', 'DM Serif Display', 'EB Garamond', 'Fira Sans', 'Figtree', 'IBM Plex Sans', 'Inter',
+        'Josefin Sans', 'Karla', 'Lato', 'Libre Baskerville', 'Lora', 'Manrope', 'Merriweather', 'Montserrat', 'Mulish', 'Noto Sans',
+        'Noto Serif', 'Nunito', 'Open Sans', 'Oswald', 'Playfair Display', 'Plus Jakarta Sans', 'Poppins', 'PT Sans', 'PT Serif', 'Quicksand',
+        'Raleway', 'Roboto', 'Roboto Slab', 'Rubik', 'Source Sans 3', 'Source Serif 4', 'Space Grotesk', 'Ubuntu', 'Work Sans',
+    ];
 
-// Get colors from the customizer
-$customizer_colors = [
-    'header_bg_color' => get_theme_mod('header_bg_color', '#222'),
-    'menu_bg_color' => get_theme_mod('menu_bg_color', '#222'),
-    'menu_text_color' => get_theme_mod('menu_text_color', '#fff'),
-    'menu_hover_bg_color' => get_theme_mod('menu_hover_bg_color', '#444'),
-    'menu_hover_text_color' => get_theme_mod('menu_hover_text_color', '#000'),
-    'blockenix_custom_width' => get_theme_mod('blockenix_custom_width', '1200'),
-    'footer_background_color' => get_theme_mod('footer_background_color', '#000'),
-    'global_primary_color' => get_theme_mod('global_primary_color', '#000'),
-    'global_text_color' => get_theme_mod('global_text_color', '#000'),
-    'global_text_font_family' => get_theme_mod('body_font_family', 'open-sans'),
-    'global_text_size' => get_theme_mod('body_font_size', '16'),
-    'global_text_line_height' => get_theme_mod('', '1.2'),
-    'global_heading_font_family' => get_theme_mod('heading_font_family', 'open-sans'),
-    'global_heading_text_color' => get_theme_mod('heading_text_color', '#000'),
-    'global_h1_font_size' => get_theme_mod('h1_font_size', '32'),
-    'global_h1_line_height' => get_theme_mod('h1_line_height', '1.4'),
-    'global_h2_font_size' => get_theme_mod('h2_font_size', '30'),
-    'global_h2_line_height' => get_theme_mod('h2_line_height', '1.4'),
-    'global_h3_font_size' => get_theme_mod('h3_font_size', '28'),
-    'global_h3_line_height' => get_theme_mod('h3_line_height', '1.4'),
-    'global_h4_font_size' => get_theme_mod('h4_font_size', '27'),
-    'global_h4_line_height' => get_theme_mod('h4_line_height', '1.4'),
-    'global_h5_font_size' => get_theme_mod('h5_font_size', '26'),
-    'global_h5_line_height' => get_theme_mod('h5_line_height', '1.4'),
-    'global_h6_font_size' => get_theme_mod('h6_font_size', '18'),
-    'global_h6_line_height' => get_theme_mod('h6_line_height', '1.4'),
-
-];
-
-// Import Google Fonts
-$text_font_family = str_replace(' ', '+', $customizer_colors['global_text_font_family']);
-$heading_font_family = str_replace(' ', '+', $customizer_colors['global_heading_font_family']);
-
-if ($text_font_family && $text_font_family !== '#fff') {
-    echo "@import url('https://fonts.googleapis.com/css2?family=" . esc_attr($text_font_family) . ":wght@400;700&display=swap');\n";
+    return apply_filters('blnx_google_fonts', array_combine($names, $names));
 }
 
-if ($heading_font_family && $heading_font_family !== '#fff' && $heading_font_family !== $text_font_family) {
-    echo "@import url('https://fonts.googleapis.com/css2?family=" . esc_attr($heading_font_family) . ":wght@400;700&display=swap');\n";
-}
-?>
-
-/* Header Styles */
-.site-header {
-background-color: <?php echo esc_attr($customizer_colors['header_bg_color']); ?>;
+/** Only allow fonts from the two lists. */
+function blnx_sanitize_font($value) {
+    return isset(blnx_system_fonts()[$value]) || isset(blnx_google_fonts()[$value]) ? $value : 'system-ui, sans-serif';
 }
 
-/* Navigation Styles */
-.menu li a {
-background-color: <?php echo esc_attr($customizer_colors['menu_bg_color']); ?>;
-color: <?php echo esc_attr($customizer_colors['menu_text_color']); ?>;
+/** The chosen font as a safe CSS value. */
+function blnx_font_stack($setting, $default) {
+    $font = blnx_sanitize_font(get_theme_mod($setting, $default));
+
+    return isset(blnx_google_fonts()[$font]) ? '"' . $font . '", system-ui, sans-serif' : $font;
 }
 
-.primary-navigation .menu li a:hover {
-background-color: <?php echo esc_attr($customizer_colors['menu_hover_bg_color']); ?>;
-color: <?php echo esc_attr($customizer_colors['menu_hover_text_color']); ?>;
+/** Address of the Google Fonts stylesheet, or an empty string when none is needed. */
+function blnx_google_fonts_url() {
+    $families = [];
+
+    foreach (['body_font_family' => 'Arial, sans-serif', 'heading_font_family' => 'system-ui, sans-serif'] as $setting => $default) {
+        $font = blnx_sanitize_font(get_theme_mod($setting, $default));
+        if (isset(blnx_google_fonts()[$font])) {
+            $families[$font] = 'family=' . str_replace(' ', '+', $font) . ':wght@400;700';
+        }
+    }
+
+    return $families ? 'https://fonts.googleapis.com/css2?' . implode('&', $families) . '&display=swap' : '';
 }
 
-/* Layout Styles */
-.custom-width {
-max-width: <?php echo esc_attr($customizer_colors['blockenix_custom_width']); ?>px;
-margin: 0 auto;
+/** Default sizes and line heights, shared with the Customizer. */
+function blnx_heading_sizes() {
+    return ['h1' => 32, 'h2' => 28, 'h3' => 24, 'h4' => 20, 'h5' => 18, 'h6' => 16];
 }
 
-/* Footer Styles */
-.site-footer {
-background: <?php echo esc_attr($customizer_colors['footer_background_color']); ?>;
-}
+function blnx_dynamic_css() {
+    $color = function ($setting, $default) {
+        return sanitize_hex_color(get_theme_mod($setting, $default)) ?: $default;
+    };
+    $number = function ($setting, $default) {
+        $value = (float) get_theme_mod($setting, $default);
+        return $value > 0 ? $value : $default;
+    };
 
-/* Typography Styles */
-h1, h2, h3, h4, h5, h6 {
-color: <?php echo esc_attr($customizer_colors['global_primary_color']); ?>;
-}
+    $css  = '.site-header{background-color:' . $color('header_bg_color', '#222222') . '}';
+    $css .= '.site-logo a,.mobile-menu-toggle{color:' . $color('menu_text_color', '#ffffff') . '}';
+    $css .= '.menu>li>a{background-color:' . $color('menu_bg_color', '#222222') . ';color:' . $color('menu_text_color', '#ffffff') . '}';
+    $css .= '.menu>li>a:hover,.menu>li:focus-within>a{background-color:' . $color('menu_hover_bg_color', '#444444') . ';color:' . $color('menu_hover_text_color', '#ffffff') . '}';
+    $css .= '.custom-width{max-width:' . absint($number('blockenix_custom_width', 1200)) . 'px;margin:0 auto}';
+    $css .= '.site-footer{background:' . $color('footer_background_color', '#222222') . '}';
+    $css .= 'body{color:' . $color('global_text_color', '#333333') . ';font-family:' . blnx_font_stack('body_font_family', 'Arial, sans-serif') . ';font-size:' . $number('body_font_size', 16) . 'px;line-height:' . $number('body_line_height', 1.6) . '}';
+    $css .= 'h1,h2,h3,h4,h5,h6{color:' . $color('global_primary_color', '#222222') . ';font-family:' . blnx_font_stack('heading_font_family', 'system-ui, sans-serif') . '}';
 
-p {
-color: <?= esc_attr($customizer_colors['global_text_color']); ?>;
-font-family: <?= esc_attr($customizer_colors['global_text_font_family']); ?>, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-font-size: <?= esc_attr($customizer_colors['global_text_size']); ?>px;
-line-height: <?= esc_attr($customizer_colors['global_text_line_height']); ?>;
-}
+    foreach (blnx_heading_sizes() as $tag => $size) {
+        $css .= $tag . '{font-size:' . $number($tag . '_font_size', $size) . 'px;line-height:' . $number($tag . '_line_height', 1.2) . '}';
+    }
 
-h1,h2,h3,h4,h5,h6 {
-font-family: <?= esc_attr($customizer_colors['global_heading_font_family']); ?>, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-color: <?= esc_attr($customizer_colors['global_primary_color']); ?>;
-}
-
-h1 {
-font-size: <?= esc_attr($customizer_colors['global_h1_font_size']); ?>px;
-line-height: <?= esc_attr($customizer_colors['global_h1_line_height']); ?>;
-}
-
-h2 {
-font-size: <?= esc_attr($customizer_colors['global_h2_font_size']); ?>px;
-line-height: <?= esc_attr($customizer_colors['global_h2_line_height']); ?>;
-}
-
-h3 {
-font-size: <?= esc_attr($customizer_colors['global_h3_font_size']); ?>px;
-line-height: <?= esc_attr($customizer_colors['global_h3_line_height']); ?>;
-}
-
-h4 {
-font-size: <?= esc_attr($customizer_colors['global_h4_font_size']); ?>px;
-line-height: <?= esc_attr($customizer_colors['global_h4_line_height']); ?>;
-}
-
-h5 {
-font-size: <?= esc_attr($customizer_colors['global_h5_font_size']); ?>px;
-line-height: <?= esc_attr($customizer_colors['global_h5_line_height']); ?>;
-}
-
-h6 {
-font-size: <?= esc_attr($customizer_colors['global_h6_font_size']); ?>px;
-line-height: <?= esc_attr($customizer_colors['global_h6_line_height']); ?>;
+    return $css;
 }

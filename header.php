@@ -5,12 +5,13 @@
     <!-- Meta tags for character encoding and responsive viewport -->
     <meta charset="<?php bloginfo('charset'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php wp_title(); ?></title>
     <!-- Hook for WordPress to inject necessary scripts and styles -->
     <?php wp_head(); ?>
 </head>
 
 <body <?php body_class(); ?>>
+    <?php wp_body_open(); ?>
+    <a class="skip-link" href="#primary"><?php esc_html_e('Skip to content', 'blockenix'); ?></a>
 
      <!-- Main header section of the site -->
     <header class="site-header">
@@ -19,7 +20,7 @@
             <div class="header-nav">
                 <!-- Site logo/branding section -->
                 <div class="site-logo">
-                    <a href="<?php echo home_url(); ?>">
+                    <a href="<?php echo esc_url(home_url('/')); ?>">
                         <?php
                         // Get logo settings from theme customizer
                         $logo = get_theme_mod('blockenix_logo');
@@ -38,12 +39,12 @@
                 </div>
 
                 <!-- Mobile menu hamburger button -->
-                <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle navigation">
+                <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="<?php esc_attr_e('Toggle navigation', 'blockenix'); ?>" aria-expanded="false" aria-controls="primary-navigation">
                     ☰ <!-- Default Open Icon -->
                 </button>
 
                 <!-- Primary navigation menu -->
-                <nav class="primary-navigation">
+                <nav id="primary-navigation" class="primary-navigation">
                     <?php
                     // WordPress menu with custom mega menu walker
                     wp_nav_menu([

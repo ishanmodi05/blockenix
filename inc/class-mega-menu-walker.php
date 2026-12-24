@@ -36,11 +36,13 @@ class Blockenix_Mega_Menu_Walker extends Walker_Nav_Menu
             : '';
 
         // Check if this item should have a mega menu
-        $is_mega_menu = in_array('mega-menu', $item->classes) ? ' mega-menu-item' : '';
+        $is_mega_menu = in_array('mega-menu', (array) $item->classes, true) ? ' mega-menu-item' : '';
 
         // Start menu item
         $output .= '<li class="' . esc_attr($classes . $is_mega_menu) . '">';
-        $output .= '<a href="' . esc_url($item->url) . '">' . esc_html($item->title) . '</a>';
+        $target = !empty($item->target) ? ' target="' . esc_attr($item->target) . '" rel="noopener"' : '';
+        $current = !empty($item->current) ? ' aria-current="page"' : '';
+        $output .= '<a href="' . esc_url($item->url) . '"' . $target . $current . '>' . esc_html($item->title) . '</a>';
     }
 
     // End a menu item
